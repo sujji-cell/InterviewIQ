@@ -1,9 +1,26 @@
-import React from 'react'
 import { Route, Routes } from 'react-router-dom'
-import Home from './pages/home.jsx'
+import Home from './pages/Home.jsx'
 import Auth from './pages/Auth.jsx'
+import axios from 'axios'
+
+export const ServerUrl = "http://localhost:8000"
 
 function App() {
+  useEffect(() => {
+    const getUser = async () => {
+      try {
+        const result = await axios.get(`${ServerUrl}/api/user/current-user`, { withCredentials: true });
+        console.log("Current user:", result.data.user);
+      } catch (error) {
+        console.error("Error fetching current user:", error);
+      }
+    };
+
+    getUser();
+  }, []);
+
+
+
   return (
    <Routes>
      <Route path='/' element={<Home />} />

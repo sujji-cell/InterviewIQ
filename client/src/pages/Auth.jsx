@@ -1,10 +1,34 @@
-import React from 'react'
+import { useState } from "react";
 import { LiaRobotSolid } from "react-icons/lia";
 import { IoSparkles } from "react-icons/io5";
 import { motion } from "motion/react"
 import { FcGoogle } from "react-icons/fc";
+import { auth } from '../utils/firebase';
+import { signInWithPopup } from 'firebase/auth';
+import axios from 'axios';
+import { ServerUrl } from '../App.jsx';
+import { provider } from '../utils/firebase';
 
 function Auth() {
+    const [authError, setAuthError] = useState("");
+
+    const handleGoogleAuth = async() => {
+        setAuthError("");
+        try {
+            const response = await signInWithPopup(auth, provider);
+            const name = response.user.displayName;
+            const email = response.user.email;
+            const res = await axios.post(`${ServerUrl}/api/auth/google`, { name, email }, { withCredentials: true });
+            console.info("Google sign-in succeeded", res.data);
+        }catch (error) {
+            console.log("Google authentication failed:", error);
+            setAuthError(error.response?.data?.message ?? error.message ?? "Google sign-in failed");
+        }
+
+
+
+    }
+
   return (
     <div className='w-full h-screen bg-[f3f3f3] flex justify-center items-center px-6 py-20'>
         <motion.div
@@ -33,6 +57,7 @@ function Auth() {
               <p className ='text-center text-gray-500 text-sm md:text-base leading-relaxed mb-6'>Sign in to your account </p>
               
                <motion.button
+               onClick={handleGoogleAuth}
               whileHover={{ scale: 1.02, backgroundColor: "#262626" }}
               whileTap={{ scale: 0.97 }}
               transition={{ duration: 0.2 }}
@@ -41,7 +66,7 @@ function Auth() {
               <span>Continue with Google</span>
               </motion.button>
 
-              
+              {authError && <p role="alert" className="text-center text-sm text-red-600">{authError}</p>}
 
         </motion.div>
     </div>
