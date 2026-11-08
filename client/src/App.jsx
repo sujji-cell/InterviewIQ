@@ -6,18 +6,22 @@ import axios from 'axios'
 export const ServerUrl = "http://localhost:8000"
 
 function App() {
+
+  const dispatch = useDispatch();
+
   useEffect(() => {
     const getUser = async () => {
       try {
         const result = await axios.get(`${ServerUrl}/api/user/current-user`, { withCredentials: true });
-        console.log("Current user:", result.data.user);
+        dispatch(setUserData(result.data));
       } catch (error) {
         console.error("Error fetching current user:", error);
+        dispatch(setUserData(null)); // Clear user data on error
       }
     };
 
     getUser();
-  }, []);
+  }, [dispatch]);
 
 
 
