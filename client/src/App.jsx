@@ -2,6 +2,9 @@ import { Route, Routes } from 'react-router-dom'
 import Home from './pages/Home.jsx'
 import Auth from './pages/Auth.jsx'
 import axios from 'axios'
+import { useEffect } from 'react'
+import { useDispatch } from 'react-redux'
+import { setUserData } from './redux/userSlice.js'
 
 export const ServerUrl = "http://localhost:8000"
 

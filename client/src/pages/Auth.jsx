@@ -8,8 +8,11 @@ import { signInWithPopup } from 'firebase/auth';
 import axios from 'axios';
 import { ServerUrl } from '../App.jsx';
 import { provider } from '../utils/firebase';
+import { useDispatch } from 'react-redux';
+import { setUserData } from '../redux/userSlice.js';
+import { FaTimes } from 'react-icons/fa';
 
-function Auth({isModel = false }) {
+function Auth({isModel = false, onClose }) {
      const dispatch = useDispatch();
 
     const [authError, setAuthError] = useState("");
@@ -34,14 +37,22 @@ function Auth({isModel = false }) {
     }
 
   return (
-    <div className={`
-        'w-full ${isModel ? 'h-screen' : 'h-full'} bg-[f3f3f3] flex justify-center items-center px-6 py-20'`}>
+    <div className={`flex items-center justify-center px-4 ${isModel ? "w-full bg-transparent py-0" : "min-h-screen bg-slate-50 py-12"}`}>
         <motion.div
         initial={{ opacity: 0, y: 50 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 1.5 }}
-        className={`
-            'w-full ${isModel ? 'h-screen' : 'h-full'} max-w-md bg-white rounded-3xl shadow-2xl p-8 border border-gray-200'`}>
+        className="relative w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-xl">
+
+              {isModel && (
+                <button
+                  onClick={onClose}
+                  aria-label="Close sign-in dialog"
+                  className="absolute right-4 top-4 rounded-full p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+                >
+                  <FaTimes size={18} />
+                </button>
+              )}
         
               <div className='flex items-center justify-center gap-3 mb-6'> 
                   <div className ='bg-black text-white p-2 rounded-lg'> 
@@ -56,7 +67,7 @@ function Auth({isModel = false }) {
                  Continue with
                  <span className='bg-green-100 text-green-600 px-3 py-1 rounded-full inline-flex items-center gap-2'>
                      <IoSparkles  size={18}/>
-                     <AI>AI</AI> Smart Interviewer
+                     AI Smart Interviewer
                  </span>
 
               </h1>
