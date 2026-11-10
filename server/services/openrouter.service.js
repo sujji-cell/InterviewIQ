@@ -1,0 +1,34 @@
+import axios from 'axios'
+
+
+export const askAi = async (message) => {
+    try {
+        if (!message || !Array.isArray(message) || message.length === 0) {
+            throw new Error("Message Array is Empty.");
+        }
+        const response = await axios.post("https://openrouter.ai/api/v1/responses",
+            {
+                model: "openai/gpt-4o-mini",
+                messages: messages
+            },
+            {
+                headers: {
+                    Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
+
+                    'Content-Type': 'application/json',
+                },
+            })
+        const content = response?.data?.choices?.[0]
+            ?.message?.content;
+        if (!content || !content.trim()) {
+            throw new Error("AI returned empty response.")
+        }
+        return content;
+    }
+    catch (error) {
+        console.error("OpenROuter Error:" ,error.response?.data || error.message);
+        throw new Error("OpenRouter API Error!!!");
+
+
+    }
+}

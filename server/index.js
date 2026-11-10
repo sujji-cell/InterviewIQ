@@ -4,6 +4,7 @@ import connectDb from "./config/connectDb.js";
 import authRouter from "./routes/auth.route.js";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import interviewRouter from "./routes/interview.route.js";
 
 
 
@@ -19,6 +20,7 @@ app.use(cookieParser());
 
 app.use("/api/auth", authRouter);
 app.use("/api/user", userRouter);
+app.use("/api/interview" , interviewRouter)
 
 const PORT = process.env.PORT || 6000;
 
