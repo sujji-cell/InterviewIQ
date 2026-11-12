@@ -187,7 +187,9 @@ doc.save("AI_Interview_Report.pdf");
             </div>
           </div>
           <div>
-            <button className='bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl shadow-md transition-all duration-300 font-semibold text-sm sm:text-base text-nowrap'>Download PDF</button>
+            <button 
+            onClick={downloadPDF}
+            className='bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl shadow-md transition-all duration-300 font-semibold text-sm sm:text-base text-nowrap'>Download PDF</button>
 
           </div>
 
