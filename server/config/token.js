@@ -1,10 +1,14 @@
+import crypto from "crypto";
 import jwt from "jsonwebtoken";
 
-const genToken = async (userId) => {
-    if (!process.env.JWT_SECRET) {
-        throw new Error("JWT_SECRET is not configured");
-    }
+const ephemeralFallbackSecret = crypto.randomBytes(32).toString("hex");
 
-    return jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn: "7d" });
-}
-export default genToken;  
+export const getJwtSecret = () => {
+    return process.env.JWT_SECRET || ephemeralFallbackSecret;
+};
+
+const genToken = async (userId) => {
+    return jwt.sign({ userId }, getJwtSecret(), { expiresIn: "7d" });
+};
+
+export default genToken;

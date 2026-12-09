@@ -1,6 +1,6 @@
 import express from 'express';
 import isAuth from "../middlewares/isAuth.js"
-import { analyzeResume, finishInterview, generateQuestions, getInterviewreport, submitAnswer } from '../controllers/interview.controller.js';
+import { analyzeResume, finishInterview, generateQuestions, getInterviewreport, getMyInterviews, submitAnswer } from '../controllers/interview.controller.js';
 import { upload } from '../middlewares/multer.js';
 
 

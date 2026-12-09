@@ -1,7 +1,8 @@
 import fs from 'fs'
 import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs"
-import { askAi } from '../services/openrouter.service';
-import Interview from '../models/interview.model';
+import { askAi } from '../services/openrouter.service.js';
+import Interview from '../models/interview.model.js';
+import User from '../models/user.model.js';
 
 
 
@@ -55,9 +56,9 @@ export const analyzeResume = async (req, res) => {
             }
         ];
 
-        const aiResponse = await askAi(message)
+        const aiResponse = await askAi(messages)
         const parsed = JSON.parse(aiResponse)
-        fs.unlinkSync(filePath)
+        fs.unlinkSync(filepath)
 
         res.json({
             role: parsed.role,
@@ -74,7 +75,7 @@ export const analyzeResume = async (req, res) => {
         if (req.file && fs.existsSync(req.file.path)) {
             fs.unlinkSync(req.file.path);
         }
-        res.status(500).json({ message: ErrorEvent.message });
+        res.status(500).json({ message: error.message });
 
     }
 }
@@ -89,7 +90,7 @@ export const generateQuestions = async (req, res) => {
         if (!role || !experience || !mode) {
             return res.status(400).json({ message: "Role , Experience and Mode are required." })
         }
-        const user = await UserActivation.findById(req.userId)
+        const user = await User.findById(req.userId)
         if (!user) {
             return res.status(404).json({
                 message: "User not found."
@@ -164,7 +165,7 @@ Make questions based on the candidate’s role, experience,interviewMode, projec
             }
         ];
 
-        const aiResponse = await askAI(messages);
+        const aiResponse = await askAi(messages);
 
         if (!aiResponse || !aiResponse.trim()) {
             return res.status(500).json({
@@ -215,12 +216,18 @@ export const submitAnswer = async (req, res) => {
     try {
         const { interviewId, questionIndex, answer, timeTaken } = req.body
 
-        const interview = await Interview.findByIdAndUpdate(interviewId)
+        const interview = await Interview.findById(interviewId)
+        if (!interview) {
+            return res.status(404).json({ message: "Interview not found." });
+        }
+        if (String(interview.userId) !== String(req.userId)) {
+            return res.status(403).json({ message: "Forbidden: You do not have access to this interview." });
+        }
         const question = interview.questions[questionIndex]
 
 
         if (!answer) {
-            questtion.score = 0;
+            question.score = 0;
             question.feedback = "You did not submit an answer.";
             question.answer = "";
             await interview.save();
@@ -308,7 +315,7 @@ Answer: ${answer}
 
         await interview.save();
 
-        return res.status(200).json({ feedback: prependListener.feedback })
+        return res.status(200).json({ feedback: parsed.feedback })
 
 
 
@@ -323,9 +330,12 @@ Answer: ${answer}
 export const finishInterview = async (req, res) => {
     try {
         const { interviewId } = req.body
-        const interview = await Interview.findById(intrtviewId)
+        const interview = await Interview.findById(interviewId)
         if (!interview) {
             return res.status(400).json({ message: "Failed to find Interview." })
+        }
+        if (String(interview.userId) !== String(req.userId)) {
+            return res.status(403).json({ message: "Forbidden: You do not have access to this interview." })
         }
         const totalQuestions = interview.questions.length;
 
@@ -384,11 +394,11 @@ export const finishInterview = async (req, res) => {
 }
 
 
-export const getMyInterviews = async () => {
+export const getMyInterviews = async (req, res) => {
     try {
-        const interview = await Interview.find({ userId: res.userId })
+        const interview = await Interview.find({ userId: req.userId })
             .sort({ createdAt: -1 })
-            .select("Role experience mode finalScore status createdAt");
+            .select("role experience mode finalScore status createdAt");
 
         return res.status(200).json(interview)
     } catch (error) {
@@ -397,11 +407,14 @@ export const getMyInterviews = async () => {
 }
 
 
-export const getInterviewreport = async () => {
+export const getInterviewreport = async (req, res) => {
     try {
         const interview = await Interview.findById(req.params.id)
         if (!interview) {
             return res.status(404).json({ message: "Interview not found." })
+        }
+        if (String(interview.userId) !== String(req.userId)) {
+            return res.status(403).json({ message: "Forbidden: You do not have access to this interview report." })
         }
         const totalQuestions = interview.questions.length;
 

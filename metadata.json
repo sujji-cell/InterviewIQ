@@ -1,0 +1,7 @@
+{
+  "name": "InterviewIQ.AI",
+  "description": "AI-powered mock interview platform with resume analysis, voice interviews, and performance analytics.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
